@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/itemUkur"
+        android:icon="@drawable/baseline_straighten_24"
+        android:title="Ukur" />
+    <item
+        android:id="@+id/itemData"
+        android:icon="@drawable/outline_event_note_24"
+        android:title="Data" />
+    <item
+        android:id="@+id/itemProfil"
+        android:icon="@drawable/baseline_account_circle_24"
+        android:title="Profil Anak" />
+</menu>
