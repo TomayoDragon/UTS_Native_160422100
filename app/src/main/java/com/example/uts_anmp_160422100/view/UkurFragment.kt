@@ -1,47 +1,37 @@
-package com.example.uts_anmp_160422100.view
+package com.example.uts_anmp_160422100
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
-import com.example.uts_anmp_160422100.R
 import com.example.uts_anmp_160422100.databinding.FragmentUkurBinding
-import com.example.uts_anmp_160422100.viewmodel.UkurViewModel
 
 class UkurFragment : Fragment() {
-    private lateinit var binding: FragmentUkurBinding
     private lateinit var viewModel: UkurViewModel
+    private lateinit var binding: FragmentUkurBinding
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        // Inisialisasi Data Binding sesuai aturan Week 10
+        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_ukur, container, false)
+        return binding.root
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Inisialisasi ViewModelProvider
+        // Memanggil ViewModel menggunakan ViewModelProvider sesuai standar MVVM
         viewModel = ViewModelProvider(this).get(UkurViewModel::class.java)
 
-        binding.btnTambahData.setOnClickListener {
-            // Ambil data dari input field
-            val age = binding.txtAge.text.toString().toIntOrNull() ?: 0
-            val height = binding.txtHeight.text.toString().toIntOrNull() ?: 0
-            val weight = binding.txtWeight.text.toString().toIntOrNull() ?: 0
+        // Menghubungkan variabel 'viewModel' di XML dengan ViewModel ini
+        binding.viewModel = viewModel
 
-            if (age > 0 && height > 0 && weight > 0) {
-                viewModel.tambahData(age, height, weight)
-                // Opsional: Tampilkan Toast bahwa data berhasil disimpan
-                Toast.makeText(context, "Data pengukuran berhasil ditambahkan!", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, "Pastikan semua data terisi dengan angka yang valid.", Toast.LENGTH_SHORT).show()
-            }
-        }
+        // Menetapkan lifecycleOwner agar LiveData bisa mengupdate UI secara otomatis
+        binding.lifecycleOwner = viewLifecycleOwner
     }
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        binding = FragmentUkurBinding.inflate(inflater, container, false)
-        return binding.root
-    }
-
 }

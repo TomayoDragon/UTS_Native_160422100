@@ -1,32 +1,31 @@
-package com.example.uts_anmp_160422100.viewmodel
+package com.example.uts_anmp_160422100
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import androidx.lifecycle.MutableLiveData
 import com.example.uts_anmp_160422100.model.Pengukuran
-import com.example.uts_anmp_160422100.util.FileHelper
+import com.example.uts_anmp_160422100.repository.AnakRepository
+import kotlin.concurrent.thread
 
 class UkurViewModel(application: Application) : AndroidViewModel(application) {
+    val berat = MutableLiveData<String>()
+    val tinggi = MutableLiveData<String>()
+    val usia = MutableLiveData<String>()
 
-    fun tambahData(age: Int, height: Int, weight: Int) {
-        val newPengukuran = Pengukuran(age, height, weight)
-        val fileHelper = FileHelper(getApplication())
+    private val repository = AnakRepository(application)
 
-        val jsonString = fileHelper.readFromFile()
+    fun tambahData() {
+        thread {
+            val b = berat.value?.toDoubleOrNull() ?: 0.0
+            val t = tinggi.value?.toDoubleOrNull() ?: 0.0
+            val u = usia.value?.toIntOrNull() ?: 0
 
-        val sType = object : TypeToken<ArrayList<Pengukuran>>() {}.type
+            val dataBaru = Pengukuran(b, t, u)
+            repository.insertPengukuran(dataBaru)
 
-        val existingList: ArrayList<Pengukuran> = try {
-            Gson().fromJson(jsonString, sType) ?: ArrayList()
-        } catch (e: Exception) {
-            ArrayList()
+            berat.postValue("")
+            tinggi.postValue("")
+            usia.postValue("")
         }
-
-        existingList.add(newPengukuran)
-
-        val updatedJsonString = Gson().toJson(existingList)
-
-        fileHelper.writeToFile(updatedJsonString)
     }
 }

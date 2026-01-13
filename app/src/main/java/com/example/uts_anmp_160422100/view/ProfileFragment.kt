@@ -1,28 +1,24 @@
-package com.example.uts_anmp_160422100.view
+package com.example.uts_anmp_160422100
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
-// ✅ Perbaikan: Mengganti FragmentProfilBinding menjadi FragmentProfileBinding
-import com.example.uts_anmp_160422100.databinding.FragmentProfileBinding
-import com.example.uts_anmp_160422100.R
-// ✅ Import ViewModelProvider untuk inisialisasi ViewModel
+import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
-// ✅ Import ProfileViewModel (asumsi Anda sudah membuat class ini)
-import com.example.uts_anmp_160422100.viewmodel.ProfileViewModel
+import com.example.uts_anmp_160422100.databinding.FragmentProfileBinding
 
 class ProfileFragment : Fragment() {
-    private lateinit var binding: FragmentProfileBinding
     private lateinit var viewModel: ProfileViewModel
+    private lateinit var binding: FragmentProfileBinding
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        binding = FragmentProfileBinding.inflate(inflater, container, false)
+    ): View {
+        // Inisialisasi Data Binding untuk menghubungkan layout dengan ViewModel
+        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_profile, container, false)
         return binding.root
     }
 
@@ -30,36 +26,22 @@ class ProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         viewModel = ViewModelProvider(this).get(ProfileViewModel::class.java)
-        viewModel.loadProfile()
 
-        viewModel.profileLD.observe(viewLifecycleOwner) { profile ->
-            binding.txtName.setText(profile.name)
-            binding.txtBirthDate.setText(profile.birthDate)
+        // Menghubungkan variabel 'viewModel' yang ada di XML dengan ProfileViewModel
+        binding.viewModel = viewModel
+        binding.lifecycleOwner = viewLifecycleOwner
 
-            if (profile.gender == "Laki-laki") {
-                binding.radioMale.isChecked = true
-            } else if (profile.gender == "Perempuan") {
-                binding.radioFemale.isChecked = true
-            }
+        // Logika untuk RadioGroup Jenis Kelamin sesuai ketentuan proyek [cite: 22]
+        binding.radioGroup.setOnCheckedChangeListener { _, checkedId ->
+            viewModel.jenisKelamin.value = if (checkedId == R.id.radioLaki) 0 else 1
         }
 
-        binding.btnSaveProfile.setOnClickListener {
-            val name = binding.txtName.text.toString()
-            val birthDate = binding.txtBirthDate.text.toString()
-            val selectedGenderId = binding.radioGroupGender.checkedRadioButtonId
-
-            val gender = when (selectedGenderId) {
-                R.id.radioMale -> "Laki-laki"
-                R.id.radioFemale -> "Perempuan"
-                else -> ""
-            }
-
-            if (name.isNotBlank() && birthDate.isNotBlank() && gender.isNotBlank()) {
-                viewModel.saveProfile(name, birthDate, gender)
-                Toast.makeText(context, "Profil berhasil disimpan!", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, "Lengkapi data profil.", Toast.LENGTH_SHORT).show()
-            }
+        // Observasi untuk mengupdate pilihan RadioButton saat data dimuat dari Room
+        viewModel.jenisKelamin.observe(viewLifecycleOwner) { gender ->
+            if (gender == 0) binding.radioLaki.isChecked = true
+            else if (gender == 1) binding.radioPerempuan.isChecked = true
         }
+
+        viewModel.fetch() // Load data profile tunggal dari database [cite: 26]
     }
 }
